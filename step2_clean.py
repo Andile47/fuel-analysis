@@ -1,9 +1,18 @@
-import yfinance as yf
-import os
+from pathlib import Path
 
+import pandas as pd
+import yfinance as yf
+
+ROOT = Path(__file__).resolve().parent
+DATA_FILE = ROOT / "data" / "monthly_oil_rand.csv"
+
+# WARNING: this script downloads fresh data and overwrites the CSV in data/,
+# so the numbers can differ from the ones in the README.
 data = yf.download(["BZ=F", "ZAR=X"], start="2016-01-01")
+assert data is not None, "Download failed: no data came back from Yahoo Finance"
+
 # 2. Keep only the closing prices and give the columns clear names
-close = data["Close"]
+close = pd.DataFrame(data["Close"])
 close = close.rename(columns={"BZ=F": "oil_usd", "ZAR=X": "usd_zar"})
 print(close.head())
 
@@ -24,6 +33,6 @@ print(monthly.head())
 print(monthly.shape)
 
 # 7. Save the result
-os.makedirs("data", exist_ok=True)
-monthly.to_csv("data/monthly_oil_rand.csv")
+DATA_FILE.parent.mkdir(exist_ok=True)
+monthly.to_csv(DATA_FILE)
 print("Saved!")
